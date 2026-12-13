@@ -1,7 +1,8 @@
 from rest_framework import generics, permissions
-from rest_framework import mixins, viewsets
+from rest_framework import filters, mixins, viewsets
 
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from .pagination import PaginacionEventos
 from .permissions import EsOrganizador
 from .models import Categoria, Etiqueta, Evento
 from .serializers import RegistroSerializer, UsuarioSerializer
@@ -22,6 +23,12 @@ class EventoViewSet(viewsets.ModelViewSet):
     queryset = Evento.objects.select_related("categoria", "organizador").prefetch_related("etiquetas")
     serializer_class = EventoSerializer
     permission_classes = [IsAuthenticatedOrReadOnly, EsOrganizador]
+
+    pagination_class = PaginacionEventos
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["titulo", "descripcion", "lugar"]
+    ordering_fields = ["titulo", "id"]
+    ordering = ["titulo", "id"]
 
     def perform_create(self, serializer):
         serializer.save(organizador=self.request.user)
