@@ -17,6 +17,9 @@ class EtiquetaSerializer(serializers.ModelSerializer):
 
 
 class EventoSerializer(serializers.ModelSerializer):
+    titulo = serializers.CharField(min_length=3, max_length=200)
+    descripcion = serializers.CharField(min_length=10)
+
     # El formulario env�a los ids y recibe tambi�n el detalle para mostrarlo.
     categoria_detalle = CategoriaSerializer(source="categoria", read_only=True)
     etiquetas_detalle = EtiquetaSerializer(source="etiquetas", many=True, read_only=True)
@@ -45,8 +48,8 @@ class RegistroSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "email", "password", "password2"]
 
     def validate_password(self, value):
-        usuario = User(username=self.initial_data.get("username", ""),
-                       email=self.initial_data.get("email", ""))
+        usuario = User(username=str(self.initial_data.get("username", "")),
+                       email=str(self.initial_data.get("email", "")))
         validate_password(value, usuario)
         return value
 

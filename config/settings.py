@@ -19,6 +19,7 @@ DEBUG = False
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
 REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": "backend.errores.manejar_error",
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
