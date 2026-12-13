@@ -1,6 +1,8 @@
 from rest_framework import generics, permissions
 from rest_framework import mixins, viewsets
 
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from .permissions import EsOrganizador
 from .models import Categoria, Etiqueta, Evento
 from .serializers import RegistroSerializer, UsuarioSerializer
 from .serializers import CategoriaSerializer, EtiquetaSerializer, EventoSerializer
@@ -19,6 +21,7 @@ class EtiquetaViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, viewsets.G
 class EventoViewSet(viewsets.ModelViewSet):
     queryset = Evento.objects.select_related("categoria", "organizador").prefetch_related("etiquetas")
     serializer_class = EventoSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly, EsOrganizador]
 
     def perform_create(self, serializer):
         serializer.save(organizador=self.request.user)
