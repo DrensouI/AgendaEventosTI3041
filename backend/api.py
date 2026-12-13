@@ -30,6 +30,21 @@ class EventoViewSet(viewsets.ModelViewSet):
     ordering_fields = ["titulo", "id"]
     ordering = ["titulo", "id"]
 
+    def get_queryset(self):
+        eventos = super().get_queryset()
+        if self.action != "list":
+            return eventos
+
+        parametros = self.request.query_params
+        categoria = parametros.get("categoria", "")
+        if categoria.isdecimal() and len(categoria) <= 18:
+            eventos = eventos.filter(categoria_id=int(categoria))
+
+        usuario = self.request.user
+        if parametros.get("mios") == "1" and usuario.is_authenticated:
+            eventos = eventos.filter(organizador=usuario)
+        return eventos
+
     def perform_create(self, serializer):
         serializer.save(organizador=self.request.user)
 
