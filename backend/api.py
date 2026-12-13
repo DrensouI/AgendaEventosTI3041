@@ -1,7 +1,9 @@
+from rest_framework import generics, permissions
 from rest_framework import mixins, viewsets
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 from .models import Categoria, Etiqueta, Evento
+from .serializers import RegistroSerializer, UsuarioSerializer
 from .serializers import CategoriaSerializer, EtiquetaSerializer, EventoSerializer
 
 
@@ -25,3 +27,16 @@ class EventoViewSet(mixins.RetrieveModelMixin, ListaYCreacion):
 
     def perform_create(self, serializer):
         serializer.save(organizador=self.request.user)
+
+
+class RegistroView(generics.CreateAPIView):
+    permission_classes = [permissions.AllowAny]
+    serializer_class = RegistroSerializer
+
+
+class PerfilView(generics.RetrieveAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = UsuarioSerializer
+
+    def get_object(self):
+        return self.request.user

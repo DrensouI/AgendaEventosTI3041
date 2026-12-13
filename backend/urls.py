@@ -11,6 +11,8 @@ router.register("etiquetas", api.EtiquetaViewSet)
 router.register("eventos", api.EventoViewSet)
 
 urlpatterns = [
+    path("auth/register/", api.RegistroView.as_view()),
+    path("auth/profile/", api.PerfilView.as_view()),
     path("auth/token/", TokenObtainPairView.as_view()),
     path("", include(router.urls)),
 ]
