@@ -1,0 +1,107 @@
+@base = http://127.0.0.1:8000/api/v1
+@usuario = alumno_{{$timestamp}}
+@clave = EjemploLocal.7294
+
+### 1. Crear usuario de prueba (201)
+# @name registro
+POST {{base}}/auth/register/
+Content-Type: application/json
+
+{"username":"{{usuario}}","password":"{{clave}}","password2":"{{clave}}"}
+
+### 2. Iniciar sesión (200)
+# @name login
+POST {{base}}/auth/token/
+Content-Type: application/json
+
+{"username":"{{registro.response.body.$.username}}","password":"{{clave}}"}
+
+### 3. Ver mi perfil (200)
+GET {{base}}/auth/profile/
+Authorization: Bearer {{login.response.body.$.access}}
+
+### 4. Renovar el acceso (200)
+POST {{base}}/auth/token/refresh/
+Content-Type: application/json
+
+{"refresh":"{{login.response.body.$.refresh}}"}
+
+### 5. Crear categoría (201)
+# @name categoria
+POST {{base}}/categorias/
+Authorization: Bearer {{login.response.body.$.access}}
+Content-Type: application/json
+
+{"nombre":"Cultura"}
+
+### 6. Listar categorías
+GET {{base}}/categorias/
+
+### 7. Ver la categoría
+GET {{base}}/categorias/{{categoria.response.body.$.id}}/
+
+### 8. Editar categoría
+PUT {{base}}/categorias/{{categoria.response.body.$.id}}/
+Authorization: Bearer {{login.response.body.$.access}}
+Content-Type: application/json
+
+{"nombre":"Música"}
+
+### 9. Cambiar el nombre
+PATCH {{base}}/categorias/{{categoria.response.body.$.id}}/
+Authorization: Bearer {{login.response.body.$.access}}
+Content-Type: application/json
+
+{"nombre":"Música local"}
+
+### 10. Crear etiqueta
+# @name etiqueta
+POST {{base}}/etiquetas/
+Authorization: Bearer {{login.response.body.$.access}}
+Content-Type: application/json
+
+{"nombre":"Gratis"}
+
+### 11. Ver etiquetas
+GET {{base}}/etiquetas/
+
+### 12. Crear evento
+# @name evento
+POST {{base}}/eventos/
+Authorization: Bearer {{login.response.body.$.access}}
+Content-Type: application/json
+
+{"titulo":"Festival","descripcion":"Bandas de Copiapó","lugar":"Plaza","categoria":{{categoria.response.body.$.id}},"etiquetas":[{{etiqueta.response.body.$.id}}]}
+
+### 13. Buscar mis eventos
+GET {{base}}/eventos/?search=festival&mios=1&page_size=6
+Authorization: Bearer {{login.response.body.$.access}}
+
+### 14. Ver el detalle
+GET {{base}}/eventos/{{evento.response.body.$.id}}/
+
+### 15. Reemplazar el evento
+PUT {{base}}/eventos/{{evento.response.body.$.id}}/
+Authorization: Bearer {{login.response.body.$.access}}
+Content-Type: application/json
+
+{"titulo":"Festival local","descripcion":"Música en vivo","lugar":"Parque","categoria":{{categoria.response.body.$.id}},"etiquetas":[]}
+
+### 16. Cambiar solo el lugar
+PATCH {{base}}/eventos/{{evento.response.body.$.id}}/
+Authorization: Bearer {{login.response.body.$.access}}
+Content-Type: application/json
+
+{"lugar":"Teatro"}
+
+### Categoría en uso (409)
+DELETE {{base}}/categorias/{{categoria.response.body.$.id}}/
+Authorization: Bearer {{login.response.body.$.access}}
+
+### 17. Eliminar el evento de prueba (204)
+DELETE {{base}}/eventos/{{evento.response.body.$.id}}/
+Authorization: Bearer {{login.response.body.$.access}}
+
+### 18. Eliminar la categoría libre (204)
+DELETE {{base}}/categorias/{{categoria.response.body.$.id}}/
+Authorization: Bearer {{login.response.body.$.access}}
