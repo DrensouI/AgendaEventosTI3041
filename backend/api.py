@@ -1,5 +1,7 @@
 from rest_framework import generics, permissions
-from rest_framework import filters, mixins, viewsets
+from django.db.models.deletion import ProtectedError
+from rest_framework import filters, mixins, status, viewsets
+from rest_framework.response import Response
 
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from .pagination import PaginacionEventos
@@ -12,6 +14,15 @@ from .serializers import CategoriaSerializer, EtiquetaSerializer, EventoSerializ
 class CategoriaViewSet(viewsets.ModelViewSet):
     queryset = Categoria.objects.order_by("nombre")
     serializer_class = CategoriaSerializer
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"detail": "La categoría tiene eventos asociados."},
+                status=status.HTTP_409_CONFLICT
+            )
 
 
 class EtiquetaViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
