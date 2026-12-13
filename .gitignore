@@ -1,0 +1,8 @@
+.venv/
+.env
+.clave_local
+__pycache__/
+*.pyc
+db.sqlite3*
+
+backend/templates/Frontend_Eventos/AGENTS.md
