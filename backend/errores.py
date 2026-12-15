@@ -4,7 +4,6 @@ from rest_framework.views import exception_handler
 
 def manejar_error(exc, context):
     respuesta = exception_handler(exc, context)
-    # SimpleJWT agrega datos extra cuando el token es inválido.
     if respuesta is not None and respuesta.status_code == 401:
         respuesta.data = {"detail": str(respuesta.data["detail"])}
     return respuesta

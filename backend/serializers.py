@@ -20,7 +20,6 @@ class EventoSerializer(serializers.ModelSerializer):
     titulo = serializers.CharField(min_length=3, max_length=200)
     descripcion = serializers.CharField(min_length=10)
 
-    # El formulario env�a los ids y recibe tambi�n el detalle para mostrarlo.
     categoria_detalle = CategoriaSerializer(source="categoria", read_only=True)
     etiquetas_detalle = EtiquetaSerializer(source="etiquetas", many=True, read_only=True)
     organizador = serializers.ReadOnlyField(source="organizador.username")
